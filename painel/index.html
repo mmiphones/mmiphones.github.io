@@ -307,35 +307,37 @@
       var PRECOS_DATA = "22/12/2026";
       // ============================================================
 
-      // Seminovos: [modelo, armazenamento GB, preço de venda ou null = consultar preço, base de avaliação do usado]
+      // Seminovos: [modelo, armazenamento GB, preço de venda ou null = consultar preço,
+      // base de avaliação do usado impecável = menor custo de fornecedor ÷ 1,08,
+      // arredondada para baixo em R$ 10 (ex.: 17 Pro Max 256GB: 6.750 ÷ 1,08 = 6.250)]
       var SEMINOVOS = [
-        ["iPhone 17 Pro Max", 256, 7090, 5860],
-        ["iPhone 17 Pro", 256, 6490, 5470],
-        ["iPhone 17", 256, 5090, 4080],
-        ["iPhone 16 Pro Max", 256, 5290, 4080],
-        ["iPhone 16 Pro", 256, 4990, 3730],
-        ["iPhone 16 Pro", 128, 4590, 3390],
-        ["iPhone 16 Plus", 128, 4090, 3080],
-        ["iPhone 16", 128, 3890, 3000],
-        ["iPhone 15 Pro Max", 512, 4950, 3470],
-        ["iPhone 15 Pro Max", 256, 4290, 3260],
-        ["iPhone 15 Pro", 256, 3890, 2950],
-        ["iPhone 15 Pro", 128, 3590, 2730],
-        ["iPhone 15 Plus", 128, 3090, 2260],
-        ["iPhone 15", 128, 2990, 2210],
-        ["iPhone 14 Pro Max", 256, 3490, 2730],
-        ["iPhone 14 Pro Max", 128, 3490, 2560],
-        ["iPhone 14 Pro", 128, 3090, 2300],
-        ["iPhone 14 Plus", 128, 2390, 1730],
-        ["iPhone 14", 256, 2499, 1730],
-        ["iPhone 14", 128, 2390, 1590],
-        ["iPhone 13 Pro Max", 128, 3000, 2300],
-        ["iPhone 13", 256, 2190, 1650],
-        ["iPhone 13", 128, 1990, 1470],
-        ["iPhone 12 Pro", 256, 2090, 1630],
-        ["iPhone 12 Pro", 128, 1790, 1430],
-        ["iPhone 12", 128, 1790, 1170],
-        ["iPhone 12", 64, 1390, 1040]
+        ["iPhone 17 Pro Max", 256, 7090, 6250],
+        ["iPhone 17 Pro", 256, 6490, 5830],
+        ["iPhone 17", 256, 5090, 4350],
+        ["iPhone 16 Pro Max", 256, 5290, 4350],
+        ["iPhone 16 Pro", 256, 4990, 3980],
+        ["iPhone 16 Pro", 128, 4590, 3610],
+        ["iPhone 16 Plus", 128, 4090, 3280],
+        ["iPhone 16", 128, 3890, 3190],
+        ["iPhone 15 Pro Max", 512, 4950, 3700],
+        ["iPhone 15 Pro Max", 256, 4290, 3470],
+        ["iPhone 15 Pro", 256, 3890, 3140],
+        ["iPhone 15 Pro", 128, 3590, 2910],
+        ["iPhone 15 Plus", 128, 3090, 2400],
+        ["iPhone 15", 128, 2990, 2360],
+        ["iPhone 14 Pro Max", 256, 3490, 2910],
+        ["iPhone 14 Pro Max", 128, 3490, 2730],
+        ["iPhone 14 Pro", 128, 3090, 2450],
+        ["iPhone 14 Plus", 128, 2390, 1850],
+        ["iPhone 14", 256, 2499, 1850],
+        ["iPhone 14", 128, 2390, 1690],
+        ["iPhone 13 Pro Max", 128, 3000, 2450],
+        ["iPhone 13", 256, 2190, 1750],
+        ["iPhone 13", 128, 1990, 1570],
+        ["iPhone 12 Pro", 256, 2090, 1740],
+        ["iPhone 12 Pro", 128, 1790, 1520],
+        ["iPhone 12", 128, 1790, 1250],
+        ["iPhone 12", 64, 1390, 1110]
       ];
       // Lacrados: [modelo, armazenamento GB, preço de venda ou null = consultar preço]
       var LACRADOS = [
@@ -573,20 +575,26 @@
       }
       function grossUp(amount, ratePct) { return amount / (1 - ratePct / 100); }
 
+      // Bateria: 85% ou mais é neutro (sem bônus acima de 90% — o usado
+      // impecável já é o teto da avaliação); 80–84% −5%; abaixo de 80% −10%.
       function batteryAdjustment(battery) {
         if (battery == null) return { pct: 0, label: "Saúde da bateria não informada" };
-        if (battery > 90) return { pct: 3, label: "Bateria " + battery + "% (acima de 90%)" };
         if (battery >= 85) return { pct: 0, label: "Bateria " + battery + "%" };
         if (battery >= 80) return { pct: -5, label: "Bateria " + battery + "% (80–84%)" };
         return { pct: -10, label: "Bateria " + battery + "% (abaixo de 80%)" };
       }
 
-      // Base de avaliação para modelo+armazenamento. Armazenamento fora da
+      // Base de avaliação do usado impecável: menor custo de fornecedor
+      // ÷ 1,08, arredondada para baixo em R$ 10 (derivada do DETAIL; a 4ª
+      // coluna de SEMINOVOS guarda o mesmo valor). Armazenamento fora da
       // tabela: +8% por degrau acima do maior conhecido (estimativa);
       // abaixo do menor, divide pelo mesmo fator.
       function baseFor(model, storageGb) {
         var known = SEMINOVOS.filter(function (i) { return i[0] === model; })
-          .map(function (i) { return { gb: i[1], base: i[3] }; })
+          .map(function (i) {
+            var d = detailFor(i[0], i[1], "seminovo");
+            return { gb: i[1], base: d && d.cost != null ? floor10(d.cost / 1.08) : i[3] };
+          })
           .sort(function (a, b) { return a.gb - b.gb; });
         if (known.length === 0) return null;
         for (var k = 0; k < known.length; k++) {
@@ -633,6 +641,21 @@
           lines.push({ label: batt.label, value: 0 });
         }
         total = Math.max(0, floor10(total));
+        // Trava de segurança: a avaliação nunca passa do menor custo de
+        // fornecedor nem do preço recomendado de revenda do modelo; se a
+        // conta passar, limita ao menor custo (ou à revenda, se ela for
+        // ainda menor).
+        var detail = detailFor(state.usedModel, state.storageGb, "seminovo");
+        var resale = null;
+        SEMINOVOS.forEach(function (i) {
+          if (i[0] === state.usedModel && i[1] === state.storageGb) resale = i[2];
+        });
+        var cap = detail && detail.cost != null ? detail.cost : null;
+        if (resale != null) cap = cap == null ? resale : Math.min(cap, resale);
+        if (cap != null && total > cap) {
+          lines.push({ label: "Trava de segurança — limite do menor custo/revenda", value: cap - total });
+          total = cap;
+        }
         var hasDefect = state.defects.length > 0;
         var low = hasDefect ? floor10(total * 0.6) : total;
         return { lines: lines, total: total, low: low, hasDefect: hasDefect };
@@ -910,8 +933,8 @@
         var adj = batteryAdjustment(state.batteryUnknown ? null : value);
         var msg = state.batteryUnknown
           ? "Sem problema, confirmamos na loja."
-          : adj.pct > 0 ? "Acima de 90%: seu aparelho vale mais."
           : adj.pct < 0 ? "Bateria desgastada reduz um pouco a avaliação."
+          : value > 90 ? "Bateria excelente: avaliação cheia, sem desconto."
           : "Faixa neutra, sem desconto.";
         var chips = [100, 95, 90, 85, 80, 75].map(function (chip) {
           var sel = !state.batteryUnknown && value === chip;
@@ -919,7 +942,7 @@
             '" aria-label="Bateria ' + (chip === 75 ? "abaixo de 80" : chip) + ' por cento" onclick="setBattery(' + chip + ')">' +
             (chip === 75 ? "&lt;80%" : chip + "%") + "</button>";
         }).join("");
-        return '<p class="hint">Ajustes → Bateria → Saúde da Bateria. Bateria boa valoriza seu aparelho aqui.</p>' +
+        return '<p class="hint">Ajustes → Bateria → Saúde da Bateria. Acima de 85% não há desconto; abaixo disso, a avaliação cai um pouco.</p>' +
           '<div class="battery-card">' +
             '<p class="battery-value">' + (state.batteryUnknown ? "—" : value + "%") + "</p>" +
             '<p class="battery-msg">' + msg + "</p>" +
@@ -1310,8 +1333,8 @@
           var msg = document.querySelector(".battery-msg");
           var adj = batteryAdjustment(value);
           if (val) val.textContent = value + "%";
-          if (msg) msg.textContent = adj.pct > 0 ? "Acima de 90%: seu aparelho vale mais."
-            : adj.pct < 0 ? "Bateria desgastada reduz um pouco a avaliação." : "Faixa neutra, sem desconto.";
+          if (msg) msg.textContent = adj.pct < 0 ? "Bateria desgastada reduz um pouco a avaliação."
+            : value > 90 ? "Bateria excelente: avaliação cheia, sem desconto." : "Faixa neutra, sem desconto.";
           document.querySelectorAll(".bchip").forEach(function (chip) { chip.classList.remove("sel"); chip.setAttribute("aria-pressed", "false"); });
         } else {
           render();
