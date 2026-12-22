@@ -247,6 +247,39 @@
       .price-detail-line strong { color: var(--text); }
       .summary-chips { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; font-size: .8125rem; }
       .summary-chips .chip strong { color: var(--gold); }
+      .price-name-btn {
+        display: block; width: 100%; text-align: left; padding: 0; min-height: 2.75rem;
+        font-size: 1.0625rem; font-weight: 700; line-height: 1.3; color: var(--text);
+      }
+      .price-name-btn .chev { color: var(--gold); font-weight: 800; }
+      .price-name-btn:active { color: var(--gold); }
+      .tap-hint { font-size: .75rem; color: var(--gold); margin: 0; font-weight: 600; }
+      .color-section { margin-top: 1rem; }
+      .color-section h4 { margin: 0; font-size: 1rem; }
+      .color-note { font-size: .8125rem; color: var(--dim); line-height: 1.5; margin: .375rem 0 0; }
+      .color-rows { margin-top: .625rem; display: grid; gap: .5rem; }
+      .color-row {
+        display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+        background: var(--bg); border: 1px solid var(--border); border-radius: .75rem; padding: .625rem .75rem;
+      }
+      .color-row.cheapest { border-color: var(--accent); }
+      .color-row .cname { font-weight: 700; margin: 0; }
+      .color-row .csup { font-size: .75rem; color: var(--dim); margin: .125rem 0 0; line-height: 1.4; }
+      .color-row .cvals { text-align: right; flex-shrink: 0; }
+      .color-row .ccost { font-weight: 800; font-variant-numeric: tabular-nums; margin: 0; color: var(--gold); }
+      .color-row .cdiff { font-size: .75rem; color: var(--dim); margin: .125rem 0 0; font-variant-numeric: tabular-nums; }
+      .color-row .cprofit { font-size: .75rem; font-weight: 700; margin: .125rem 0 0; font-variant-numeric: tabular-nums; }
+      .cprofit.ok { color: var(--ok); } .cprofit.bad { color: var(--bad); } .cprofit.dim2 { color: var(--dim); }
+      .cheap-pill {
+        display: inline-block; font-size: .625rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+        background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: .125rem .4375rem; margin-left: .375rem;
+        vertical-align: middle;
+      }
+      .desired-wrap { display: grid; gap: .375rem; }
+      .desired-colors-btn {
+        justify-self: start; min-height: 2.75rem; padding: .375rem .75rem; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--gold); font-size: .8125rem; font-weight: 700;
+      }
       .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 50; display: flex; align-items: flex-end; justify-content: center; padding: 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
       @media (min-width: 40rem) { .modal-back { align-items: center; } }
       .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.25rem; width: 100%; max-width: 30rem; max-height: 88vh; overflow: auto; }
@@ -359,6 +392,106 @@
       };
       function colorsFor(model, storageGb, condition) {
         return COLORS[model + "|" + storageGb + "|" + condition] || null;
+      }
+      // Menor custo por cor, desdobrado das listas acima (22/12/2026; onde a lista
+      // só diz "custa mais", o valor fica null = confirmar, sem inventar preço).
+      // Formato: [cor, menor custo ou null, fornecedor/observação]
+      var COLOR_COSTS = {
+        "iPhone 17 Pro Max|256|seminovo": [["Azul", 6750, "Rei das Caixas 2"], ["Laranja", 6750, "Rei das Caixas 2"], ["Branco", 6950, "Rei das Caixas 2"]],
+        "iPhone 17 Pro|256|seminovo": [["Laranja", 6300, "Rei das Caixas 2"]],
+        "iPhone 17|256|seminovo": [["Azul", 4700, "Elite Shop"], ["Lavanda", 4700, "Elite Shop"]],
+        "iPhone 16 Pro Max|256|seminovo": [["Desert", 4700, "Hassan/Ritaj Cell"], ["Preto", 4700, "Hassan/Ritaj Cell"], ["Branco", 4700, "Hassan/Ritaj Cell"], ["Natural", 4700, "Hassan/Ritaj Cell"]],
+        "iPhone 16 Pro|256|seminovo": [["Desert", 4300, "Zoi Cell"], ["Natural", 4300, "Zoi Cell"], ["Preto", 4300, "Zoi Cell"]],
+        "iPhone 16 Pro|128|seminovo": [["Cor a confirmar", 3900, "Barlim Cell (lista 21/12)"], ["Preto", 3990, "Zeineddine Shop"], ["Desert", 3990, "Zeineddine Shop"], ["Branco", 3990, "Zeineddine Shop"]],
+        "iPhone 16 Plus|128|seminovo": [["Azul", 3550, "Elite Shop"], ["Preto", 3550, "Elite Shop"]],
+        "iPhone 16|128|seminovo": [["Verde", 3450, "Elite Shop"], ["Preto", 3450, "Zoi Cell"], ["Azul", 3450, "Zoi Cell"], ["Rosa", null, "custa mais — confirmar valor"], ["Branco", null, "custa mais — confirmar valor"]],
+        "iPhone 15 Pro Max|512|seminovo": [["Preto", 4000, "Zoi Cell"], ["Natural", 4000, "Zoi Cell"]],
+        "iPhone 15 Pro Max|256|seminovo": [["Natural", 3750, "Zoi Cell"], ["Azul", 3750, "Zoi Cell"]],
+        "iPhone 15 Pro|256|seminovo": [["Natural", 3400, "Zoi Cell"], ["Preto", 3400, "Zoi Cell"], ["Azul", 3400, "Zoi Cell"], ["Branco", 3450, "Hassan/Ritaj Cell"]],
+        "iPhone 15 Pro|128|seminovo": [["Preto", 3150, "Rei das Caixas 2"], ["Azul", 3150, "Rei das Caixas 2"]],
+        "iPhone 15 Plus|128|seminovo": [["Verde", 2600, "Zoi Cell"]],
+        "iPhone 15|128|seminovo": [["Azul", 2550, "Zoi Cell"], ["Rosa", 2550, "Zoi Cell"], ["Preto", 2550, "Zoi Cell"]],
+        "iPhone 14 Pro Max|256|seminovo": [["Roxo", 3150, "Zoi Cell"], ["Dourado", 3150, "Zoi Cell"], ["Preto", 3150, "Zoi Cell"], ["Branco", 3150, "Zoi Cell"]],
+        "iPhone 14 Pro Max|128|seminovo": [["Preto", 2950, "Ritaj Cell · Elite Shop também"], ["Branco", 2950, "Ritaj Cell · Elite Shop também"], ["Roxo", 2950, "Ritaj Cell · Elite Shop também"], ["Dourado", 2950, "Ritaj Cell · Elite Shop também"]],
+        "iPhone 14 Pro|128|seminovo": [["Preto", 2650, "Elite Shop"], ["Roxo", 2650, "Elite Shop"], ["Branco", 2680, "Elite Shop"], ["Dourado", 2680, "Elite Shop"]],
+        "iPhone 14 Plus|128|seminovo": [["Amarelo", 2000, "Zoi Cell"], ["Preto", 2000, "Zoi Cell"]],
+        "iPhone 14|256|seminovo": [["Preto", 2000, "Zoi Cell"]],
+        "iPhone 14|128|seminovo": [["Branco", 1830, "Zoi Cell"], ["Roxo", 1830, "Zoi Cell"], ["Preto", 1830, "Zoi Cell"]],
+        "iPhone 13 Pro Max|128|seminovo": [["Verde", 2650, "Elite Shop"], ["Cor a confirmar", 2650, "King Cell (lista 21/12)"], ["Branco", 2700, "Zoi Cell"], ["Dourado", 2700, "Zoi Cell"], ["Azul", 2700, "Zoi Cell"], ["Preto", 2700, "Zoi Cell"]],
+        "iPhone 13|256|seminovo": [["Preto", 1900, "Rei das Caixas 2"]],
+        "iPhone 13|128|seminovo": [["Preto", 1700, "Elite Shop"], ["Branco", 1700, "Elite Shop"], ["Vermelho", 1700, "Ritaj Cell"]],
+        "iPhone 12 Pro|256|seminovo": [["Gold", 1880, "Zeineddine Shop"], ["Azul", 1880, "Zeineddine Shop"], ["Preto", 1880, "Zeineddine Shop"], ["Branco", 1880, "Zeineddine Shop"]],
+        "iPhone 12 Pro|128|seminovo": [["Cor a confirmar", 1650, "Barlim Cell (lista 21/12)"], ["Preto", 1750, "Hassan/Ritaj Cell"], ["Azul", 1750, "Hassan/Ritaj Cell"], ["Dourado", 1750, "Hassan/Ritaj Cell"]],
+        "iPhone 12|128|seminovo": [["Preto", 1350, "Rei das Caixas 2"]],
+        "iPhone 12|64|seminovo": [["Preto", 1200, "Rei das Caixas 2"]],
+        "iPhone 18 Pro Max|256|lacrado": [["Bordô", 8750, "Zeineddine Shop (avulso)"], ["Glacier", 8750, "Elite Shop"], ["Silver", 8750, "Elite Shop"], ["Branco", 8750, "Hassan/Ritaj Cell"], ["Preto", 8800, "listas de 22/12"], ["Burgundy", 8800, "listas de 22/12"], ["Azul", 8800, "listas de 22/12"]],
+        "iPhone 18 Pro|256|lacrado": [["Bordô", 8050, "Zeineddine Shop / Hassan/Ritaj Cell"], ["Azul", 8050, "Hassan/Ritaj Cell"], ["Preto", 8100, "listas de 22/12"], ["Glacier", 8100, "listas de 22/12"]],
+        "iPhone 17 Pro Max|256|lacrado": [["Laranja", 7450, "Zoi Cell"], ["Cor a confirmar", 7500, "Elite Shop / Hassan/Ritaj Cell / Kingdom"], ["Azul", 7750, "Zoi Cell"], ["Silver", 7950, "Zoi Cell"]],
+        "iPhone 17 Pro|256|lacrado": [["Laranja", 7280, "Elite Shop"], ["Silver", 7500, "Elite Shop"], ["Azul", 7600, "Elite Shop"]],
+        "iPhone 17|256|lacrado": [["Verde", 5450, "Elite Shop / Hassan/Ritaj Cell (ref. 21/12)"], ["Azul", 5450, "Elite Shop / Hassan/Ritaj Cell (ref. 21/12)"], ["Preto", null, "mais caro — confirmar cor e valor (ref. 21/12)"], ["Branco", null, "mais caro — confirmar cor e valor (ref. 21/12)"], ["Lavanda", null, "mais caro — confirmar cor e valor (ref. 21/12)"]],
+        "iPhone 16|128|lacrado": [["Azul", 4400, "Hassan/Ritaj Cell (ref. 21/12)"], ["Verde", 4400, "Hassan/Ritaj Cell (ref. 21/12)"], ["Branco", null, "mais caro — confirmar cor e valor (ref. 21/12)"], ["Preto", null, "mais caro — confirmar cor e valor (ref. 21/12)"]],
+        "iPhone 15|128|lacrado": [["Azul (ativado)", 3650, "Zoi Cell"], ["Azul", 3700, "Hassan/Ritaj Cell"], ["Preto", 3800, "Hassan/Ritaj Cell"], ["Rosa", 3850, "Hassan/Ritaj Cell"]]
+      };
+      function colorCostsFor(model, storageGb, condition) {
+        var rows = COLOR_COSTS[model + "|" + storageGb + "|" + condition];
+        if (!rows) return null;
+        return rows.slice().sort(function (a, b) {
+          if (a[1] == null) return 1;
+          if (b[1] == null) return -1;
+          return a[1] - b[1];
+        });
+      }
+      // Resumo curto p/ o card: cores no menor custo e até quanto a cor encarece.
+      function colorSummaryHtml(item) {
+        var rows = colorCostsFor(item.model, item.storageGb, item.condition);
+        if (!rows || !rows.length) return "";
+        var priced = rows.filter(function (r) { return r[1] != null; });
+        if (!priced.length) return "";
+        var min = priced[0][1], max = priced[priced.length - 1][1];
+        var cheapest = priced.filter(function (r) { return r[1] === min; })
+          .map(function (r) { return r[0]; }).join("/");
+        var hasUnknown = rows.length > priced.length;
+        var text;
+        if (max > min) {
+          text = "Custo por cor: <strong>" + fmt(min) + " a " + fmt(max) + "</strong> · no menor custo: " + esc(cheapest);
+        } else if (hasUnknown) {
+          text = "No menor custo: <strong>" + esc(cheapest) + "</strong> · outra cor custa mais";
+        } else {
+          text = "Cores no menor custo: <strong>" + esc(cheapest) + "</strong> (mesmo custo)";
+        }
+        return '<p class="price-detail-line">' + text + "</p>" +
+          '<p class="tap-hint">Toque no nome para ver cores e custo por cor ›</p>';
+      }
+      function colorRowsHtml(key, salePrice) {
+        var rows = colorCostsFor(key.model, key.storageGb, key.condition);
+        if (!rows || !rows.length) return "";
+        var priced = rows.filter(function (r) { return r[1] != null; });
+        var min = priced.length ? priced[0][1] : null;
+        var html = '<div class="color-section"><h4>Cores — menor custo por cor</h4>' +
+          '<p class="color-note">Sim, a cor muda o custo: o <strong>menor custo do card é o da cor mais barata</strong>. ' +
+          "Outra cor pode custar mais e reduzir — ou zerar — o lucro no preço recomendado. Confira a cor antes de fechar.</p>" +
+          '<div class="color-rows">';
+        rows.forEach(function (r) {
+          var isCheapest = r[1] != null && r[1] === min;
+          html += '<div class="color-row' + (isCheapest ? " cheapest" : "") + '"><div>' +
+            '<p class="cname">' + esc(r[0]) +
+            (isCheapest ? '<span class="cheap-pill">Menor custo</span>' : "") + "</p>" +
+            '<p class="csup">' + esc(r[2]) + "</p></div><div class=\"cvals\">";
+          if (r[1] == null) {
+            html += '<p class="ccost">Confirmar</p><p class="cdiff">valor não veio na lista</p>';
+          } else {
+            html += '<p class="ccost">' + fmt(r[1]) + "</p>";
+            if (r[1] > min) html += '<p class="cdiff">+' + fmt(r[1] - min) + " vs. cor mais barata</p>";
+            if (salePrice != null) {
+              var profit = salePrice - r[1];
+              html += '<p class="cprofit ' + (profit > 0 ? "ok" : profit < 0 ? "bad" : "dim2") + '">' +
+                (profit > 0 ? "Lucro " + fmt(profit) : profit < 0 ? "Prejuízo " + fmt(-profit) : "Sem lucro") +
+                " no recomendado</p>";
+            }
+          }
+          html += "</div></div>";
+        });
+        return html + "</div></div>";
       }
       var detailKey = null;
       function detailFor(model, storageGb, condition) {
@@ -576,9 +709,12 @@
         return "";
       }
       function openDetail(model, storageGb, condition) {
-        detailKey = { model: model, storageGb: storageGb, condition: condition }; render();
+        detailKey = { model: model, storageGb: storageGb, condition: condition }; render(true);
       }
-      function closeDetail() { detailKey = null; render(); }
+      function closeDetail() { detailKey = null; render(true); }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && detailKey) closeDetail();
+      });
       function detailModalHtml(key) {
         var source = key.condition === "seminovo" ? SEMINOVOS : LACRADOS;
         var found = null;
@@ -590,7 +726,8 @@
           '<span class="price-badge ' + key.condition + '">' + (key.condition === "seminovo" ? "Seminovo" : "Lacrado") + "</span>" +
           "<h3 style=\"margin-top:.5rem\">" + esc(key.model) + " " + storageLabel(key.storageGb) + "</h3>" +
           '<p class="price-value" style="margin-top:.25rem">' + fmt(price) + "</p>" +
-          '<p class="price-warranty">' + (key.condition === "seminovo" ? "90 dias de garantia da loja" : "1 ano de garantia Apple") + "</p>";
+          '<p class="price-warranty">' + (key.condition === "seminovo" ? "90 dias de garantia da loja" : "1 ano de garantia Apple") +
+          " · preço recomendado de venda</p>" + colorRowsHtml(key, price);
         if (d && d.avg != null) {
           html += '<dl class="lines">' +
             "<div><dt>Média dos concorrentes</dt><dd>" + fmt(d.avg) + "</dd></div>" +
@@ -607,10 +744,8 @@
         if (d) {
           html += '<dl class="lines" style="margin-top:1rem">' +
             "<div><dt>Menor custo</dt><dd>" + fmt(d.cost) + "</dd></div>" +
-            "<div><dt>Fornecedor</dt><dd>" + esc(d.supplier) + "</dd></div>" +
-            (colorsFor(key.model, key.storageGb, key.condition)
-              ? "<div><dt>Cores nas listas</dt><dd style=\"text-align:right;flex-shrink:1;min-width:0\">" + esc(colorsFor(key.model, key.storageGb, key.condition)) + "</dd></div>" : "") +
-            "<div><dt>Lucro bruto no recomendado</dt><dd>" + fmt(d.profit) + " (" + d.margin.toLocaleString("pt-BR") + "%)</dd></div>" +
+            "<div><dt>Fornecedor do menor custo</dt><dd>" + esc(d.supplier) + "</dd></div>" +
+            "<div><dt>Lucro bruto no recomendado (cor mais barata)</dt><dd>" + fmt(d.profit) + " (" + d.margin.toLocaleString("pt-BR") + "%)</dd></div>" +
             "<div><dt>Desconto máximo sem prejuízo</dt><dd>" + fmt(d.profit) + "</dd></div>" +
             '<div class="total"><dt>Piso sem prejuízo</dt><dd>' + fmt(d.cost) + "</dd></div></dl>" +
             '<p class="small dim">Lucro bruto, antes de taxa de cartão, frete e garantia. Abaixo do piso, prejuízo.</p>';
@@ -637,10 +772,11 @@
         return html + "</div></div>";
       }
 
-      function render() {
+      function render(keepScroll) {
+        var y = keepScroll ? window.scrollY : 0;
         app.className = state.view === "precos" ? "wide" : "";
-        if (state.view === "precos") { app.innerHTML = navHtml() + pricesHtml(); window.scrollTo(0, 0); return; }
-        if (state.step === 0) { app.innerHTML = navHtml() + introHtml(); return; }
+        if (state.view === "precos") { app.innerHTML = navHtml() + pricesHtml(); window.scrollTo(0, y); return; }
+        if (state.step === 0) { app.innerHTML = navHtml() + introHtml(); window.scrollTo(0, y); return; }
         var body = "";
         if (state.step === 1) body = modelStepHtml();
         else if (state.step === 2) body = storageStepHtml();
@@ -650,7 +786,7 @@
         else if (state.step === 6) body = desiredStepHtml();
         else if (state.step === 7) body = resultHtml();
         app.innerHTML = navHtml() + stepHeaderHtml() + '<div class="step-body">' + body + "</div>";
-        window.scrollTo(0, 0);
+        window.scrollTo(0, y);
       }
 
       function introHtml() {
@@ -843,13 +979,15 @@
           var colors = colorsFor(item.model, item.storageGb, item.condition);
           var sub = dd ? "Menor custo " + fmt(dd.cost) + " (" + esc(dd.supplier) + ") · lucro " + fmt(dd.profit) +
             (dd.flag === "verificar" ? " · ⚠ preço a verificar/negociar (menor custo + R$ 350)"
-              : dd.flag === "semref" ? " · ⚠ sem referência (menor custo + R$ 350)" : "") +
-            (colors ? " · Cores: " + esc(colors) : "") : "";
-          return '<button type="button" class="desired' + (active ? " sel" : "") + '" aria-pressed="' + !!active +
+              : dd.flag === "semref" ? " · ⚠ sem referência (menor custo + R$ 350)" : "") : "";
+          return '<div class="desired-wrap"><button type="button" class="desired' + (active ? " sel" : "") + '" aria-pressed="' + !!active +
             '" onclick="selectDesired(\'' + item.model + "'," + item.storageGb + ",'" + item.condition + "')\">" +
             '<span class="name">' + esc(item.model) + " " + storageLabel(item.storageGb) +
             (sub ? '<span class="sub">' + sub + "</span>" : "") + "</span>" +
-            '<span class="price">' + (item.salePrice != null ? fmt(item.salePrice) : "Consultar preço") + "</span></button>";
+            '<span class="price">' + (item.salePrice != null ? fmt(item.salePrice) : "Consultar preço") + "</span></button>" +
+            (colors ? '<button type="button" class="desired-colors-btn" aria-label="Ver cores e menor custo por cor do ' +
+              esc(item.model) + " " + storageLabel(item.storageGb) + '" onclick="openDetail(\'' + item.model + "'," +
+              item.storageGb + ",'" + item.condition + '\')">Cores e custo por cor ›</button>' : "") + "</div>";
         }).join("");
       }
 
@@ -918,14 +1056,15 @@
           if (dd) {
             html += '<div class="card"><p class="t">Interno — custo, lucro e cores</p><dl class="lines">' +
               "<div><dt>Quanto pagamos no usado (avaliação)</dt><dd>" + (evaluation ? fmt(evaluation.low) : "presencial") + "</dd></div>" +
-              "<div><dt>Menor custo do aparelho desejado</dt><dd>" + fmt(dd.cost) + " · " + esc(dd.supplier) + "</dd></div>" +
-              (colorsFor(desired.model, desired.storageGb, desired.condition)
-                ? "<div><dt>Cores nas listas</dt><dd style=\"text-align:right;flex-shrink:1;min-width:0\">" + esc(colorsFor(desired.model, desired.storageGb, desired.condition)) + "</dd></div>" : "") +
+              "<div><dt>Menor custo do aparelho desejado (cor mais barata)</dt><dd>" + fmt(dd.cost) + " · " + esc(dd.supplier) + "</dd></div>" +
               "<div><dt>Lucro bruto na venda</dt><dd>" + fmt(dd.profit) + " (" + dd.margin.toLocaleString("pt-BR") + "%)</dd></div>" +
               (dd.flag ? "<div><dt>Sinalização</dt><dd>" +
                 (dd.flag === "verificar" ? "⚠ Preço a verificar/negociar — menor custo + R$ 350"
                   : "⚠ Sem referência de concorrente — menor custo + R$ 350") + "</dd></div>" : "") +
-              '<div class="total"><dt>Piso sem prejuízo</dt><dd>' + fmt(dd.cost) + "</dd></div></dl></div>";
+              '<div class="total"><dt>Piso sem prejuízo (cor mais barata)</dt><dd>' + fmt(dd.cost) + "</dd></div></dl>" +
+              '<button type="button" class="desired-colors-btn" style="margin-top:.75rem" onclick="openDetail(\'' +
+              desired.model + "'," + desired.storageGb + ",'" + desired.condition +
+              '\')">Ver cores e custo por cor ›</button></div>';
           }
         }
         if (diff != null && diff > 0) html += paymentHtml(diff);
@@ -1035,7 +1174,7 @@
         return '<div class="prices-head">' +
           '<p class="brand">PAINEL INTERNO · SÓCIOS E VENDEDOR</p>' +
           "<h1>Preços para cotar sem prejuízo</h1>" +
-          '<p class="lead">Preço recomendado na média dos concorrentes e conferido contra o menor custo: <strong>nenhum modelo abaixo dá prejuízo</strong> nesse preço. Exceções sinalizadas no card: 13 Pro Max 128GB seminovo está em <strong>preço a verificar/negociar</strong> (média dos concorrentes abaixo do custo) e 17 Pro 256GB lacrado ainda <strong>não tem referência</strong> de concorrente — nos dois, o preço é o <strong>menor custo + R$ 350</strong>. Promoção pontual, detalhe, bateria muito baixa e unidade única ficam <strong>fora da média e do menor/maior</strong>, sinalizados em Detalhes. Menor custo, fornecedor, lucro e <strong>cores das listas</strong> estão visíveis em cada card — cor muda o custo em vários modelos, então confirme cor e disponibilidade antes de fechar. Toque em <strong>Detalhes</strong> para média, menor e maior concorrente, desconto máximo e piso sem prejuízo.</p>' +
+          '<p class="lead">Preço recomendado na média dos concorrentes e conferido contra o menor custo: <strong>nenhum modelo abaixo dá prejuízo</strong> nesse preço. Exceções sinalizadas no card: 13 Pro Max 128GB seminovo está em <strong>preço a verificar/negociar</strong> (média dos concorrentes abaixo do custo) e 17 Pro 256GB lacrado ainda <strong>não tem referência</strong> de concorrente — nos dois, o preço é o <strong>menor custo + R$ 350</strong>. Promoção pontual, detalhe, bateria muito baixa e unidade única ficam <strong>fora da média e do menor/maior</strong>, sinalizados em Detalhes. Menor custo, fornecedor e lucro estão visíveis em cada card. <strong>Sim, a cor muda o custo:</strong> o menor custo do card é o da cor mais barata, e outra cor pode custar mais. <strong>Toque no nome do aparelho</strong> para ver todas as cores com o menor custo e o fornecedor de cada uma (e o lucro naquela cor). Confirme cor e disponibilidade antes de fechar.</p>' +
           '<p class="updated">Custos das listas de fornecedores de ' + PRECOS_DATA + " · média dos concorrentes da planilha oficial até 22/12/2026. Lista antiga sinalizada com a data (Barlim/King: 21/12, sem lista hoje).</p>" +
           '<div class="summary-chips"><span class="chip"><strong>34</strong> modelos</span><span class="chip"><strong>34/34</strong> sem prejuízo no recomendado</span><span class="chip">Margem apertada (&lt;5%), sem desconto: <strong>17 Pro Max e 17 Pro 256GB seminovos, 18 Pro Max e 17 Pro Max lacrados</strong></span><span class="chip">Menor custo + R$ 350: <strong>13 Pro Max 128GB (verificar/negociar) e 17 Pro lacrado (sem referência)</strong></span></div>' +
           '<div class="price-filters" role="group" aria-label="Filtrar por condição">' + filters + "</div>" +
@@ -1057,7 +1196,10 @@
           return '<article class="price-card">' +
             '<span class="price-badge ' + item.condition + '">' +
               (item.condition === "seminovo" ? "Seminovo" : "Lacrado") + "</span>" +
-            '<p class="price-name">' + esc(item.model) + " " + storageLabel(item.storageGb) + "</p>" +
+            '<button type="button" class="price-name-btn" aria-label="Ver cores e menor custo por cor do ' +
+              esc(item.model) + " " + storageLabel(item.storageGb) + '" onclick="openDetail(\'' + item.model + "'," +
+              item.storageGb + ",'" + item.condition + '\')">' +
+              esc(item.model) + " " + storageLabel(item.storageGb) + ' <span class="chev">›</span></button>' +
             '<p class="price-value">' + (item.salePrice != null ? fmt(item.salePrice) : "Consultar preço") + "</p>" +
             '<p class="price-warranty">' +
               (item.condition === "seminovo" ? "90 dias de garantia da loja" : "1 ano de garantia Apple") + "</p>" +
@@ -1096,8 +1238,7 @@
         }
         html += '<p class="price-detail-line">Menor custo <strong>' + fmt(d.cost) + "</strong> (" + esc(d.supplier) +
           ") · lucro <strong>" + fmt(d.profit) + "</strong> (" + d.margin.toLocaleString("pt-BR") + "%)</p>";
-        var colors = colorsFor(item.model, item.storageGb, item.condition);
-        if (colors) html += '<p class="price-detail-line">Cores: <strong>' + esc(colors) + "</strong></p>";
+        html += colorSummaryHtml(item);
         return html;
       }
       function refreshPriceGrid() {
